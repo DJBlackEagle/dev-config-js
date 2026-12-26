@@ -191,7 +191,7 @@ Reference the shared Prettier preset directly in your `package.json`:
 }
 ```
 
-Or import and extend it in `prettier.config.js` to customize options:
+Or import and extend it in `prettier.config.mjs` to customize options:
 
 ```js
 import prettierConfig from '@djblackeagle/dev-config-js/prettier';
