@@ -1,5 +1,30 @@
 # Changelog
 
+## [2.1.0](https://github.com/DJBlackEagle/dev-config-js/compare/2.0.1...2.1.0) (2026-12-26)
+
+
+### Features
+
+* **vitest:** add angular vitest preset ([#223](https://github.com/DJBlackEagle/dev-config-js/issues/223)) ([82c2796](https://github.com/DJBlackEagle/dev-config-js/commit/82c27965928ccdee136db372eb403e7bc89cbb77)), refs [#208](https://github.com/DJBlackEagle/dev-config-js/issues/208) [#202](https://github.com/DJBlackEagle/dev-config-js/issues/202)
+
+
+### Bug Fixes
+
+* **cli:** align markdownlint ignores template and docs with preset ([#221](https://github.com/DJBlackEagle/dev-config-js/issues/221)) ([f079c6d](https://github.com/DJBlackEagle/dev-config-js/commit/f079c6d52bf873e37f86c6ca704950796385752c))
+* **cli:** exclude vitest.config.ts in angular tsconfig and test all stacks ([#224](https://github.com/DJBlackEagle/dev-config-js/issues/224)) ([3ec4e85](https://github.com/DJBlackEagle/dev-config-js/commit/3ec4e8507b65a02cea3a0d6e84cf6e9c8d9274f0)), refs [#215](https://github.com/DJBlackEagle/dev-config-js/issues/215)
+
+
+### Documentation
+
+* add Dependency Review badge to README.md ([#244](https://github.com/DJBlackEagle/dev-config-js/issues/244)) ([39bbff8](https://github.com/DJBlackEagle/dev-config-js/commit/39bbff8ee96ddcdc581e7af08a5d2b21fffc4a11)), refs [#242](https://github.com/DJBlackEagle/dev-config-js/issues/242)
+* add npm and yarn install alternatives to README.md ([#227](https://github.com/DJBlackEagle/dev-config-js/issues/227)) ([ed92674](https://github.com/DJBlackEagle/dev-config-js/commit/ed9267458a97148e677e8fc60fa618439fd34af9)), refs [#210](https://github.com/DJBlackEagle/dev-config-js/issues/210)
+* align lint-staged and commitlint setup across stack guides ([#232](https://github.com/DJBlackEagle/dev-config-js/issues/232)) ([5d12b96](https://github.com/DJBlackEagle/dev-config-js/commit/5d12b9625e2447c7dfff37ba59bc88793cee1eb8)), refs [#200](https://github.com/DJBlackEagle/dev-config-js/issues/200)
+* document Node.js &gt;=22.0.0 requirement in README.md ([#226](https://github.com/DJBlackEagle/dev-config-js/issues/226)) ([680b25f](https://github.com/DJBlackEagle/dev-config-js/commit/680b25fa0af585a0c27eef58344545919a040b90)), refs [#214](https://github.com/DJBlackEagle/dev-config-js/issues/214)
+* document subpath exports in README.md overview table ([#228](https://github.com/DJBlackEagle/dev-config-js/issues/228)) ([3651034](https://github.com/DJBlackEagle/dev-config-js/commit/365103459d53679a7656e30cb9258d2989de6f35)), refs [#207](https://github.com/DJBlackEagle/dev-config-js/issues/207)
+* note monorepo caveat for markdownlint dist config path ([#231](https://github.com/DJBlackEagle/dev-config-js/issues/231)) ([c8c30d0](https://github.com/DJBlackEagle/dev-config-js/commit/c8c30d0fbf2cb2bb39a7d92ad12c9973c1d00843)), refs [#203](https://github.com/DJBlackEagle/dev-config-js/issues/203)
+* remove base.json from types: ["node"] references in README.md ([#229](https://github.com/DJBlackEagle/dev-config-js/issues/229)) ([5897b88](https://github.com/DJBlackEagle/dev-config-js/commit/5897b88e95432945dcefdab21d1220c614fbb723)), refs [#204](https://github.com/DJBlackEagle/dev-config-js/issues/204)
+* use prettier.config.mjs in README.md Prettier example ([#230](https://github.com/DJBlackEagle/dev-config-js/issues/230)) ([ec5861c](https://github.com/DJBlackEagle/dev-config-js/commit/ec5861c27dde12c578f06c1bd1c14d86308ef012)), refs [#205](https://github.com/DJBlackEagle/dev-config-js/issues/205)
+
 ## [2.0.1](https://github.com/DJBlackEagle/dev-config-js/compare/2.0.0...2.0.1) (2026-12-26)
 
 
