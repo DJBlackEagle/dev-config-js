@@ -530,6 +530,8 @@ projects across all three supported stacks.
 
    ```bash
    pnpm add -D @djblackeagle/dev-config-js typescript @types/node eslint husky prettier vitest @vitest/coverage-v8 markdownlint-cli2
+   # Optional, when invoking lint-staged / commitlint via Husky hooks under strict pnpm:
+   pnpm add -D lint-staged @commitlint/cli
    ```
 
 2. **Create `tsconfig.json`:**
@@ -546,7 +548,7 @@ projects across all three supported stacks.
    }
    ```
 
-3. **Create `eslint.config.js` and `vitest.config.ts`:**
+3. **Create `eslint.config.js`, `vitest.config.ts`, `commitlint.config.js`, and `.lintstagedrc.js`:**
 
    ```js
    // eslint.config.js
@@ -562,6 +564,20 @@ projects across all three supported stacks.
    export default vitestNestjsConfig;
    ```
 
+   ```js
+   // commitlint.config.js
+   import commitlintConfig from '@djblackeagle/dev-config-js/commitlint';
+
+   export default commitlintConfig;
+   ```
+
+   ```js
+   // .lintstagedrc.js
+   import lintStagedConfig from '@djblackeagle/dev-config-js/lint-staged';
+
+   export default lintStagedConfig;
+   ```
+
 ---
 
 ### 3. Angular Frontend Application
@@ -570,6 +586,8 @@ projects across all three supported stacks.
 
    ```bash
    pnpm add -D @djblackeagle/dev-config-js typescript eslint husky prettier markdownlint-cli2 lint-staged
+   # Optional, when invoking commitlint via Husky hooks under strict pnpm:
+   pnpm add -D @commitlint/cli
    ```
 
 2. **Create `tsconfig.json`:**
@@ -577,11 +595,12 @@ projects across all three supported stacks.
    ```json
    {
      "$schema": "https://json.schemastore.org/tsconfig",
-     "extends": "@djblackeagle/dev-config-js/tsconfig/angular.json"
+     "extends": "@djblackeagle/dev-config-js/tsconfig/angular.json",
+     "exclude": ["node_modules", "dist", "coverage", "vitest.config.ts"]
    }
    ```
 
-3. **Create `eslint.config.js`, `vitest.config.ts`, and `.lintstagedrc.js`:**
+3. **Create `eslint.config.js`, `vitest.config.ts`, `commitlint.config.js`, and `.lintstagedrc.js`:**
 
    ```js
    // eslint.config.js
@@ -595,6 +614,13 @@ projects across all three supported stacks.
    import { vitestAngularConfig } from '@djblackeagle/dev-config-js/vitest/angular';
 
    export default vitestAngularConfig;
+   ```
+
+   ```js
+   // commitlint.config.js
+   import commitlintConfig from '@djblackeagle/dev-config-js/commitlint';
+
+   export default commitlintConfig;
    ```
 
    ```js
