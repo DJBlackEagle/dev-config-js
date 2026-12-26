@@ -68,3 +68,17 @@ jobs:
               });
               core.info(`Removed "needs-triage" label from issue #${issueNumber}.`);
             }
+
+            try {
+              await github.request('PATCH /repos/{owner}/{repo}/issues/{issue_number}', {
+                owner,
+                repo,
+                issue_number: issueNumber,
+                status: 'In progress',
+              });
+              core.info(`Set native status "In progress" on issue #${issueNumber}.`);
+            } catch (error) {
+              core.warning(
+                `Could not set native status "In progress" on issue #${issueNumber}: ${error.message}`,
+              );
+            }
