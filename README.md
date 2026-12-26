@@ -7,6 +7,7 @@
 [![Build Status](https://github.com/DJBlackEagle/dev-config-js/actions/workflows/pullrequest-status-checks.yml/badge.svg)][REF_INTERN_URL_WORKFLOW_CQAT]
 [![Release & Publish](https://github.com/DJBlackEagle/dev-config-js/actions/workflows/release.yml/badge.svg)][REF_INTERN_URL_WORKFLOW_RELEASE]
 [![Dependabot Updates](https://github.com/DJBlackEagle/dev-config-js/actions/workflows/dependabot/dependabot-updates/badge.svg)][REF_INTERN_URL_WORKFLOW_DEPENDABOT]
+[![Dependency Review](https://github.com/DJBlackEagle/dev-config-js/actions/workflows/dependency-review.yml/badge.svg)][REF_INTERN_URL_WORKFLOW_DEPENDENCY_REVIEW]
 [![Code Style](https://img.shields.io/badge/code_style-@djblackeagle--dev--config--js-blue.svg)][REF_INTERN_FILE_MD_README]
 
 Centralized, modular TypeScript, ESLint (Flat Config), Prettier, Markdownlint, Vitest, and Git tooling configuration
@@ -668,4 +669,5 @@ This project is licensed under the [MIT License][REF_INTERN_FILE_MD_LICENSE].
 [REF_INTERN_URL_WORKFLOW_CODEQL]: https://github.com/DJBlackEagle/dev-config-js/actions/workflows/codeql.yml
 [REF_INTERN_URL_WORKFLOW_CQAT]: https://github.com/DJBlackEagle/dev-config-js/actions/workflows/pullrequest-status-checks.yml
 [REF_INTERN_URL_WORKFLOW_DEPENDABOT]: https://github.com/DJBlackEagle/dev-config-js/actions/workflows/dependabot/dependabot-updates
+[REF_INTERN_URL_WORKFLOW_DEPENDENCY_REVIEW]: https://github.com/DJBlackEagle/dev-config-js/actions/workflows/dependency-review.yml
 [REF_INTERN_URL_WORKFLOW_RELEASE]: https://github.com/DJBlackEagle/dev-config-js/actions/workflows/release.yml
