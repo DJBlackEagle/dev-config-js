@@ -47,21 +47,25 @@ Using `@djblackeagle/dev-config-js` offers several advantages for your projects:
 
 ## Package Exports Overview
 
-| Export Path                                         | Target Tool       | Description                                                                      |
-| :-------------------------------------------------- | :---------------- | :------------------------------------------------------------------------------- |
-| `@djblackeagle/dev-config-js`                       | Central API       | Re-exports all JavaScript/TypeScript presets, factories, and types               |
-| `@djblackeagle/dev-config-js/tsconfig/base.json`    | TypeScript        | Strict ES2023 / NodeNext base compiler configuration                             |
-| `@djblackeagle/dev-config-js/tsconfig/library.json` | TypeScript        | Shared TypeScript library preset (`declaration`, `sourceMap`)                    |
-| `@djblackeagle/dev-config-js/tsconfig/nestjs.json`  | TypeScript        | NestJS backend preset (`experimentalDecorators`, `emitDecoratorMetadata`)        |
-| `@djblackeagle/dev-config-js/tsconfig/angular.json` | TypeScript        | Angular frontend preset (`bundler` resolution, `angularCompilerOptions`)         |
-| `@djblackeagle/dev-config-js/prettier`              | Prettier          | Shared Prettier configuration (`singleQuote`, `printWidth: 100`, JSONC override) |
-| `@djblackeagle/dev-config-js/eslint`                | ESLint 10+        | Stack presets (`eslintPresets.library`, `.nestjs`, `.angular`) & blocks          |
-| `@djblackeagle/dev-config-js/markdownlint`          | markdownlint-cli2 | Shared Markdownlint ruleset (`MD013` 120 chars, standard ignores)                |
-| `@djblackeagle/dev-config-js/vitest`                | Vitest            | Base Node.js / library test & V8 coverage preset (`vitestBaseConfig`)            |
-| `@djblackeagle/dev-config-js/vitest/nestjs`         | Vitest            | NestJS test & V8 coverage preset (`vitestNestjsConfig`)                          |
-| `@djblackeagle/dev-config-js/vitest/angular`        | Vitest            | Angular test & V8 coverage preset (`vitestAngularConfig`, `jsdom` env)           |
-| `@djblackeagle/dev-config-js/commitlint`            | Commitlint        | Conventional Commits preset (`commitlintConfig`, `createCommitlintConfig`)       |
-| `@djblackeagle/dev-config-js/lint-staged`           | lint-staged       | Pre-commit staged files preset (`lintStagedConfig`, `createLintStagedConfig`)    |
+| Export Path                                            | Target Tool       | Description                                                                      |
+| :----------------------------------------------------- | :---------------- | :------------------------------------------------------------------------------- |
+| `@djblackeagle/dev-config-js`                          | Central API       | Re-exports all JavaScript/TypeScript presets, factories, and types               |
+| `@djblackeagle/dev-config-js/tsconfig/base.json`       | TypeScript        | Strict ES2023 / NodeNext base compiler configuration                             |
+| `@djblackeagle/dev-config-js/tsconfig/library.json`    | TypeScript        | Shared TypeScript library preset (`declaration`, `sourceMap`)                    |
+| `@djblackeagle/dev-config-js/tsconfig/nestjs.json`     | TypeScript        | NestJS backend preset (`experimentalDecorators`, `emitDecoratorMetadata`)        |
+| `@djblackeagle/dev-config-js/tsconfig/angular.json`    | TypeScript        | Angular frontend preset (`bundler` resolution, `angularCompilerOptions`)         |
+| `@djblackeagle/dev-config-js/tsconfig/*`               | TypeScript        | Wildcard subpath export for `tsconfig` JSON files (`./tsconfig/*.json`)          |
+| `@djblackeagle/dev-config-js/prettier`                 | Prettier          | Shared Prettier configuration (`singleQuote`, `printWidth: 100`, JSONC override) |
+| `@djblackeagle/dev-config-js/eslint`                   | ESLint 10+        | Stack presets (`eslintPresets.library`, `.nestjs`, `.angular`) & blocks          |
+| `@djblackeagle/dev-config-js/eslint/*`                 | ESLint 10+        | Individual ESLint config building blocks (e.g. `./eslint/base`, `./eslint/css`)  |
+| `@djblackeagle/dev-config-js/markdownlint`             | markdownlint-cli2 | Shared Markdownlint ruleset (`MD013` 120 chars, standard ignores)                |
+| `@djblackeagle/dev-config-js/markdownlint/index.jsonc` | markdownlint-cli2 | Direct JSONC path alias for `@djblackeagle/dev-config-js/markdownlint`           |
+| `@djblackeagle/dev-config-js/vitest`                   | Vitest            | Base Node.js / library test & V8 coverage preset (`vitestBaseConfig`)            |
+| `@djblackeagle/dev-config-js/vitest/nestjs`            | Vitest            | NestJS test & V8 coverage preset (`vitestNestjsConfig`)                          |
+| `@djblackeagle/dev-config-js/vitest/angular`           | Vitest            | Angular test & V8 coverage preset (`vitestAngularConfig`, `jsdom` env)           |
+| `@djblackeagle/dev-config-js/vitest/*`                 | Vitest            | Individual Vitest preset entrypoints (`./vitest/base`, `./vitest/nestjs`, etc.)  |
+| `@djblackeagle/dev-config-js/commitlint`               | Commitlint        | Conventional Commits preset (`commitlintConfig`, `createCommitlintConfig`)       |
+| `@djblackeagle/dev-config-js/lint-staged`              | lint-staged       | Pre-commit staged files preset (`lintStagedConfig`, `createLintStagedConfig`)    |
 
 ## Getting Started
 
