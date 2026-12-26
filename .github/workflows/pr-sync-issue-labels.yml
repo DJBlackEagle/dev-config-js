@@ -270,15 +270,27 @@ jobs:
               }
 
               const existingLabelNames = new Set(issue.labels.nodes.map((label) => label.name));
-              if (existingLabelNames.has('in-review')) {
-                continue;
+              if (!existingLabelNames.has('in-review')) {
+                await github.rest.issues.addLabels({
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  labels: ['in-review'],
+                });
+                core.info(`Added "in-review" label to issue #${issue.number}.`);
               }
 
-              await github.rest.issues.addLabels({
-                owner,
-                repo,
-                issue_number: issue.number,
-                labels: ['in-review'],
-              });
-              core.info(`Added "in-review" label to issue #${issue.number}.`);
+              try {
+                await github.request('PATCH /repos/{owner}/{repo}/issues/{issue_number}', {
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  status: 'In review',
+                });
+                core.info(`Set native status "In review" on issue #${issue.number}.`);
+              } catch (error) {
+                core.warning(
+                  `Could not set native status "In review" on issue #${issue.number}: ${error.message}`,
+                );
+              }
             }
