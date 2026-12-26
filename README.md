@@ -65,6 +65,9 @@ Using `@djblackeagle/dev-config-js` offers several advantages for your projects:
 
 ## Getting Started
 
+> [!NOTE]
+> **Prerequisites:** Node.js `>= 22.0.0` (Node.js 22, 24, or 26 LTS recommended).
+
 This section will guide you through setting up and configuring `@djblackeagle/dev-config-js`
 in your project.
 
