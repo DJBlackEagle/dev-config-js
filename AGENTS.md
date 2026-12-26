@@ -78,8 +78,9 @@ Run all commands via `pnpm` (see `package.json` `"scripts"` for exact definition
 2. **Issues First:** Create an English GitHub issue matching `.github/ISSUE_TEMPLATE/` and `.github/labels.yml` before
    implementation (via `github` MCP `issue_write` when available and approved, or manually).
 3. **Branches:** Do not create a branch while merely planning/filing issues. When starting an approved issue, add
-   `in-progress` (remove `needs-triage`), check `git status -sb` / `git fetch`, and check out the matching branch or
-   create `<issue-number>-<slug>` from `origin/main`.
+   `in-progress` (remove `needs-triage`), set the native planning status to `In progress` (via `update_issue_status`
+   when `github` MCP is available), check `git status -sb` / `git fetch`, and check out the matching branch or create
+   `<issue-number>-<slug>` from `origin/main`.
 4. **Linear History:** `1 Issue = 1 Branch = 1 PR`. Never push directly to `main`. Rebase onto `main` (no merge
    commits). Integrate via **Squash and merge** with signed commits and passing `All status checks passed`.
 5. **Commit Types & Local Signing:** Use English Conventional Commits (`commitlint.config.js`) with `Closes #<number>`.
