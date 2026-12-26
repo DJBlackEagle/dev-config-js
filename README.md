@@ -75,8 +75,18 @@ Install the package together with `typescript` (which is intentionally not bundl
 TypeScript version):
 
 ```bash
+# pnpm (recommended)
 pnpm add -D @djblackeagle/dev-config-js typescript
+
+# npm
+npm install -D @djblackeagle/dev-config-js typescript
+
+# yarn
+yarn add -D @djblackeagle/dev-config-js typescript
 ```
+
+> [!TIP]
+> The examples below use `pnpm`. Substitute `npm install -D` / `npx` for `npm`, or `yarn add -D` / `yarn` for `yarn`.
 
 ### Bundled vs. Required Dependencies
 
@@ -99,6 +109,7 @@ To scaffold the matching configuration files automatically for your stack (`libr
 ```bash
 pnpm dlx @djblackeagle/dev-config-js init --stack library
 # or: npx @djblackeagle/dev-config-js init --stack nestjs
+# or: yarn dlx @djblackeagle/dev-config-js init --stack angular
 # add --force to overwrite existing configuration files
 # add --no-<tool> (e.g. --no-prettier, --no-commitlint, --no-vitest) to skip specific files
 # add --no-deps to skip adding missing devDependencies to package.json
