@@ -277,6 +277,11 @@ Run `markdownlint-cli2` with the shared configuration preset (`@djblackeagle/dev
 pnpm exec markdownlint-cli2 --config node_modules/@djblackeagle/dev-config-js/dist/markdownlint/index.jsonc
 ```
 
+> [!NOTE]
+> The relative `node_modules/@djblackeagle/dev-config-js/dist/markdownlint/index.jsonc` path works reliably in standard
+> single-repository setups (where `@djblackeagle/dev-config-js` is a direct `devDependency`). In monorepos or custom
+> `node_modules` layouts, adjust the `--config` path accordingly.
+
 Or extend/copy the preset in your project's `.markdownlint-cli2.jsonc`:
 
 ```jsonc
