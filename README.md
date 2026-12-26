@@ -96,7 +96,7 @@ yarn add -D @djblackeagle/dev-config-js typescript
 
 | Category                                              | Packages                                                                                                                                                 | What to do in your project                                         |
 | :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------- |
-| **Not bundled (install as `devDependencies`)**        | `typescript`, `@types/node` (for `base.json`, `library.json`, `nestjs.json`)                                                                             | Install explicitly in your consumer project                        |
+| **Not bundled (install as `devDependencies`)**        | `typescript`, `@types/node` (for `library.json`, `nestjs.json`)                                                                                          | Install explicitly in your consumer project                        |
 | **Bundled (`dependencies`, loaded via config)**       | All ESLint plugins (`typescript-eslint`, `angular-eslint`, `@eslint/*`, `eslint-plugin-*`, `eslint-config-prettier`, `globals`)                          | Nothing — resolved automatically via `@djblackeagle/dev-config-js` |
 | **Bundled (`dependencies`, CLI / test / hook tools)** | `eslint`, `husky`, `prettier`, `vitest`, `@vitest/coverage-v8`, `markdownlint-cli2`, `lint-staged`, `@commitlint/cli`, `@commitlint/config-conventional` | Included as transitive dependencies; see the `pnpm` note below     |
 
@@ -177,9 +177,9 @@ Extend one of the modular TypeScript presets in your project's `tsconfig.json`:
   ```
 
 > [!NOTE]
-> `base.json` (and therefore `library.json` and `nestjs.json`) sets `"types": ["node"]`. Install `@types/node` as a
-> `devDependency` (`pnpm add -D @types/node`), or override `"types": []` in your `tsconfig.json` for pure
-> browser/universal libraries to avoid `TS2688: Cannot find type definition file for 'node'`.
+> `library.json` and `nestjs.json` set `"types": ["node"]` (whereas `base.json` and `angular.json` do not). Install
+> `@types/node` as a `devDependency` (`pnpm add -D @types/node`), or override `"types": []` in your `tsconfig.json` for
+> pure browser/universal libraries to avoid `TS2688: Cannot find type definition file for 'node'`.
 
 ### Prettier Preset
 
