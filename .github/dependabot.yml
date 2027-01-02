@@ -8,6 +8,10 @@ updates:
   - package-ecosystem: npm
     directory: '/'
     versioning-strategy: increase
+    ignore:
+      # Blocked by typescript-eslint#10940 and ts-api-utils/angular-eslint TS 7 support
+      - dependency-name: 'typescript'
+        versions: ['>= 7.0.0']
     schedule:
       timezone: 'Europe/Berlin'
       interval: 'weekly'
