@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.2.0](https://github.com/DJBlackEagle/dev-config-js/compare/2.1.0...2.2.0) (2027-01-02)
+
+
+### Features
+
+* **cli:** add --dry-run flag to dev-config-js init ([#265](https://github.com/DJBlackEagle/dev-config-js/issues/265)) ([57ed9ec](https://github.com/DJBlackEagle/dev-config-js/commit/57ed9ec7fccd79ad7c2ede5fb89569ded9853876)), refs [#260](https://github.com/DJBlackEagle/dev-config-js/issues/260)
+* **cli:** add dev-config-js doctor command to validate consumer setup ([#266](https://github.com/DJBlackEagle/dev-config-js/issues/266)) ([ca34f42](https://github.com/DJBlackEagle/dev-config-js/commit/ca34f42d8e56a61c5b01c54d96a08e047f116785)), refs [#261](https://github.com/DJBlackEagle/dev-config-js/issues/261)
+* **tsconfig:** add app preset for Node.js apps and CLIs ([#264](https://github.com/DJBlackEagle/dev-config-js/issues/264)) ([1d3b259](https://github.com/DJBlackEagle/dev-config-js/commit/1d3b259a947ec66614514f48cc8cc85acae1e75c)), refs [#262](https://github.com/DJBlackEagle/dev-config-js/issues/262)
+
+
+### Bug Fixes
+
+* **deps:** override js-yaml to &gt;=4.3.3 to fix CVE-2026-162278 ([#258](https://github.com/DJBlackEagle/dev-config-js/issues/258)) ([354345e](https://github.com/DJBlackEagle/dev-config-js/commit/354345ed7fa38d2b8c2d94727ec38f65bbf9987a)), refs [#255](https://github.com/DJBlackEagle/dev-config-js/issues/255)
+
 ## [2.1.0](https://github.com/DJBlackEagle/dev-config-js/compare/2.0.1...2.1.0) (2026-12-26)
 
 
