@@ -70,6 +70,7 @@ describe('End-to-End Package Verification & Stack Presets', () => {
 
   it('should ship all static JSON and JSONC configuration assets under src/', () => {
     const expectedAssets = [
+      'src/tsconfig/app.json',
       'src/tsconfig/base.json',
       'src/tsconfig/library.json',
       'src/tsconfig/nestjs.json',

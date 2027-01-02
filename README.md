@@ -51,6 +51,7 @@ Using `@djblackeagle/dev-config-js` offers several advantages for your projects:
 | Export Path                                            | Target Tool       | Description                                                                      |
 | :----------------------------------------------------- | :---------------- | :------------------------------------------------------------------------------- |
 | `@djblackeagle/dev-config-js`                          | Central API       | Re-exports all JavaScript/TypeScript presets, factories, and types               |
+| `@djblackeagle/dev-config-js/tsconfig/app.json`        | TypeScript        | Node.js app / CLI preset (`sourceMap`, no `.d.ts` declarations)                  |
 | `@djblackeagle/dev-config-js/tsconfig/base.json`       | TypeScript        | Strict ES2023 / NodeNext base compiler configuration                             |
 | `@djblackeagle/dev-config-js/tsconfig/library.json`    | TypeScript        | Shared TypeScript library preset (`declaration`, `sourceMap`)                    |
 | `@djblackeagle/dev-config-js/tsconfig/nestjs.json`     | TypeScript        | NestJS backend preset (`experimentalDecorators`, `emitDecoratorMetadata`)        |
@@ -97,7 +98,7 @@ yarn add -D @djblackeagle/dev-config-js typescript
 
 | Category                                              | Packages                                                                                                                                                 | What to do in your project                                         |
 | :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------- |
-| **Not bundled (install as `devDependencies`)**        | `typescript`, `@types/node` (for `library.json`, `nestjs.json`)                                                                                          | Install explicitly in your consumer project                        |
+| **Not bundled (install as `devDependencies`)**        | `typescript`, `@types/node` (for `app.json`, `library.json`, `nestjs.json`)                                                                              | Install explicitly in your consumer project                        |
 | **Bundled (`dependencies`, loaded via config)**       | All ESLint plugins (`typescript-eslint`, `angular-eslint`, `@eslint/*`, `eslint-plugin-*`, `eslint-config-prettier`, `globals`)                          | Nothing — resolved automatically via `@djblackeagle/dev-config-js` |
 | **Bundled (`dependencies`, CLI / test / hook tools)** | `eslint`, `husky`, `prettier`, `vitest`, `@vitest/coverage-v8`, `markdownlint-cli2`, `lint-staged`, `@commitlint/cli`, `@commitlint/config-conventional` | Included as transitive dependencies; see the `pnpm` note below     |
 
@@ -109,7 +110,8 @@ yarn add -D @djblackeagle/dev-config-js typescript
 > `node_modules/@djblackeagle/dev-config-js/node_modules/.bin/<tool>`). When running `vitest` with `--coverage.enabled`,
 > install `@vitest/coverage-v8` alongside `vitest`.
 
-To scaffold the matching configuration files automatically for your stack (`library`, `nestjs`, or `angular`), run:
+To scaffold the matching configuration files automatically for your stack (`library`, `app`, `nestjs`, or `angular`),
+run:
 
 ```bash
 pnpm dlx @djblackeagle/dev-config-js init --stack library
@@ -130,6 +132,20 @@ is passed).
 ### TypeScript (`tsconfig`) Presets
 
 Extend one of the modular TypeScript presets in your project's `tsconfig.json`:
+
+- **Node.js App / CLI (`@djblackeagle/dev-config-js/tsconfig/app.json`):**
+
+  ```json
+  {
+    "$schema": "https://json.schemastore.org/tsconfig",
+    "extends": "@djblackeagle/dev-config-js/tsconfig/app.json",
+    "compilerOptions": {
+      "outDir": "./dist",
+      "rootDir": "./src"
+    },
+    "include": ["src/**/*"]
+  }
+  ```
 
 - **Shared Library (`@djblackeagle/dev-config-js/tsconfig/library.json`):**
 
@@ -178,9 +194,9 @@ Extend one of the modular TypeScript presets in your project's `tsconfig.json`:
   ```
 
 > [!NOTE]
-> `library.json` and `nestjs.json` set `"types": ["node"]` (whereas `base.json` and `angular.json` do not). Install
-> `@types/node` as a `devDependency` (`pnpm add -D @types/node`), or override `"types": []` in your `tsconfig.json` for
-> pure browser/universal libraries to avoid `TS2688: Cannot find type definition file for 'node'`.
+> `app.json`, `library.json`, and `nestjs.json` set `"types": ["node"]` (whereas `base.json` and `angular.json` do not).
+> Install `@types/node` as a `devDependency` (`pnpm add -D @types/node`), or override `"types": []` in your `tsconfig.json`
+> for pure browser/universal libraries to avoid `TS2688: Cannot find type definition file for 'node'`.
 
 ### Prettier Preset
 
