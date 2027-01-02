@@ -1,12 +1,11 @@
 import {
-  chmodSync,
   closeSync,
   existsSync,
+  fchmodSync,
   ftruncateSync,
   mkdirSync,
   openSync,
   readFileSync,
-  writeFileSync,
   writeSync,
 } from 'node:fs';
 import path from 'node:path';
@@ -537,6 +536,10 @@ function updatePackageJson(
   }
 }
 
+function hasErrorCode(error: unknown, code: string): boolean {
+  return isRecord(error) && error.code === code;
+}
+
 function initProject(options: InitOptions): InitResult {
   const { stack, cwd = process.cwd(), force = false, dryRun = false, skip } = options;
   const templates = getTemplatesForStack(stack, skip);
@@ -546,15 +549,12 @@ function initProject(options: InitOptions): InitResult {
 
   for (const [relativePath, content] of Object.entries(templates)) {
     const targetPath = path.join(cwd, relativePath);
-    const alreadyExists = existsSync(targetPath);
-
-    if (!force && alreadyExists) {
-      skipped.push(relativePath);
-      continue;
-    }
 
     if (dryRun) {
-      if (alreadyExists) {
+      const alreadyExists = existsSync(targetPath);
+      if (!force && alreadyExists) {
+        skipped.push(relativePath);
+      } else if (alreadyExists) {
         overwritten.push(relativePath);
       } else {
         created.push(relativePath);
@@ -563,9 +563,24 @@ function initProject(options: InitOptions): InitResult {
     }
 
     mkdirSync(path.dirname(targetPath), { recursive: true });
-    writeFileSync(targetPath, content, 'utf8');
-    if (relativePath.startsWith('.husky/')) {
-      chmodSync(targetPath, 0o755);
+    let fd: number;
+    try {
+      fd = openSync(targetPath, force ? 'w' : 'wx');
+    } catch (error) {
+      if (!force && hasErrorCode(error, 'EEXIST')) {
+        skipped.push(relativePath);
+        continue;
+      }
+      throw error;
+    }
+
+    try {
+      writeSync(fd, content, 0, 'utf8');
+      if (relativePath.startsWith('.husky/')) {
+        fchmodSync(fd, 0o755);
+      }
+    } finally {
+      closeSync(fd);
     }
     created.push(relativePath);
   }
