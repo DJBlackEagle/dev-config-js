@@ -9,7 +9,7 @@ const DEFAULT_TEST_INCLUDE = [
 
 const DEFAULT_VITEST_COVERAGE_EXCLUDE = ['src/**/*.spec.ts', 'src/**/*.test.ts'] as const;
 
-const vitestBaseConfig: ViteUserConfig = defineConfig({
+const vitestBaseConfig = defineConfig({
   test: {
     globals: true,
     silent: true,
