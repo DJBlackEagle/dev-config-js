@@ -5,7 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runCli, type CliIo } from './init.js';
 
 const EXPECTED_HELP_TEXT = [
-  'Usage: dev-config-js init --stack <library|app|nestjs|angular> [options]',
+  'Usage: dev-config-js <init|doctor> [options]',
+  '',
+  'Commands:',
+  '  init                Scaffold configuration files and package.json defaults',
+  '  doctor              Validate consumer project setup and dependencies',
   '',
   'Options:',
   '  --stack <stack>     Target stack preset (library, app, nestjs, angular)',
@@ -395,12 +399,15 @@ describe('CLI Init (init.ts)', () => {
 
     stderrMessages.length = 0;
     expect(runCli([], io)).toBe(1);
-    expect(stderrMessages).toEqual(['Missing command. Expected "init".', EXPECTED_HELP_TEXT]);
+    expect(stderrMessages).toEqual([
+      'Missing command. Expected "init" or "doctor".',
+      EXPECTED_HELP_TEXT,
+    ]);
 
     stderrMessages.length = 0;
     expect(runCli(['unknown'], io)).toBe(1);
     expect(stderrMessages).toEqual([
-      'Unknown command: unknown. Expected "init".',
+      'Unknown command: unknown. Expected "init" or "doctor".',
       EXPECTED_HELP_TEXT,
     ]);
 

@@ -9,6 +9,7 @@ import {
   writeSync,
 } from 'node:fs';
 import path from 'node:path';
+import { formatDoctorReport, runDoctor } from './doctor.js';
 
 const SUPPORTED_STACKS = ['library', 'app', 'nestjs', 'angular'] as const;
 
@@ -82,7 +83,11 @@ const DEFAULT_IO: CliIo = {
 };
 
 const HELP_TEXT = [
-  'Usage: dev-config-js init --stack <library|app|nestjs|angular> [options]',
+  'Usage: dev-config-js <init|doctor> [options]',
+  '',
+  'Commands:',
+  '  init                Scaffold configuration files and package.json defaults',
+  '  doctor              Validate consumer project setup and dependencies',
   '',
   'Options:',
   '  --stack <stack>     Target stack preset (library, app, nestjs, angular)',
@@ -661,11 +666,26 @@ function runCli(
     return 1;
   }
 
+  if (parsed.command === 'doctor') {
+    if (parsed.stack !== undefined && !isStackType(parsed.stack)) {
+      io.stderr(`Invalid --stack. Expected one of: ${SUPPORTED_STACKS.join(', ')}.`);
+      io.stderr(HELP_TEXT);
+      return 1;
+    }
+
+    const report =
+      parsed.stack !== undefined ? runDoctor({ cwd, stack: parsed.stack }) : runDoctor({ cwd });
+    for (const line of formatDoctorReport(report)) {
+      io.stdout(line);
+    }
+    return report.failed > 0 ? 1 : 0;
+  }
+
   if (parsed.command !== 'init') {
     io.stderr(
       parsed.command === undefined
-        ? 'Missing command. Expected "init".'
-        : `Unknown command: ${parsed.command}. Expected "init".`,
+        ? 'Missing command. Expected "init" or "doctor".'
+        : `Unknown command: ${parsed.command}. Expected "init" or "doctor".`,
     );
     io.stderr(HELP_TEXT);
     return 1;
