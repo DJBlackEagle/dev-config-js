@@ -133,7 +133,7 @@
     "@eslint/json": "^2.1.1",
     "@eslint/markdown": "^9.0.0",
     "@vitest/coverage-v8": "^5.1.0",
-    "@vitest/eslint-plugin": "^1.6.28",
+    "@vitest/eslint-plugin": "^1.6.30",
     "angular-eslint": "^22.6.0",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
