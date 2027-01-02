@@ -11,7 +11,7 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 
-const SUPPORTED_STACKS = ['library', 'nestjs', 'angular'] as const;
+const SUPPORTED_STACKS = ['library', 'app', 'nestjs', 'angular'] as const;
 
 type StackType = (typeof SUPPORTED_STACKS)[number];
 
@@ -80,10 +80,10 @@ const DEFAULT_IO: CliIo = {
 };
 
 const HELP_TEXT = [
-  'Usage: dev-config-js init --stack <library|nestjs|angular> [options]',
+  'Usage: dev-config-js init --stack <library|app|nestjs|angular> [options]',
   '',
   'Options:',
-  '  --stack <stack>     Target stack preset (library, nestjs, angular)',
+  '  --stack <stack>     Target stack preset (library, app, nestjs, angular)',
   '  -f, --force         Overwrite existing configuration files',
   '  --no-tsconfig       Skip generating tsconfig*.json files',
   '  --no-eslint         Skip generating eslint.config.js',
@@ -237,16 +237,17 @@ function getTemplatesForStack(
 
   if (!skip.tsconfig) {
     templates['tsconfig.json'] = getTsConfigTemplate(stack);
-    if (stack === 'library' || stack === 'nestjs') {
+    if (stack === 'library' || stack === 'app' || stack === 'nestjs') {
       templates['tsconfig.build.json'] = getTsConfigBuildTemplate();
     }
     templates['tsconfig.eslint.json'] = getTsConfigEslintTemplate();
   }
   if (!skip.eslint) {
+    const eslintPreset = stack === 'app' ? 'library' : stack;
     templates['eslint.config.js'] = [
       "import { eslintPresets } from '@djblackeagle/dev-config-js/eslint';",
       '',
-      `export default [...eslintPresets.${stack}];`,
+      `export default [...eslintPresets.${eslintPreset}];`,
       '',
     ].join('\n');
   }
@@ -279,7 +280,7 @@ function getTemplatesForStack(
   }
 
   if (!skip.vitest) {
-    if (stack === 'library') {
+    if (stack === 'library' || stack === 'app') {
       templates['vitest.config.ts'] = [
         "import { vitestPresets } from '@djblackeagle/dev-config-js/vitest';",
         '',
@@ -352,7 +353,7 @@ function getDesiredPackageNames(
 
   if (!skip.tsconfig) {
     packages.push('typescript');
-    if (stack === 'library' || stack === 'nestjs') {
+    if (stack === 'library' || stack === 'app' || stack === 'nestjs') {
       packages.push('@types/node');
     }
   }
@@ -393,7 +394,7 @@ function getDesiredScripts(
     scripts.prepare = 'husky';
   }
   if (!skip.tsconfig) {
-    if (stack === 'library' || stack === 'nestjs') {
+    if (stack === 'library' || stack === 'app' || stack === 'nestjs') {
       scripts.build = 'tsc -p tsconfig.build.json';
     }
     scripts.typecheck = 'tsc --noEmit';

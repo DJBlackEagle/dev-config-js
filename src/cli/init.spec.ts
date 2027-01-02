@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runCli, type CliIo } from './init.js';
 
 const EXPECTED_HELP_TEXT = [
-  'Usage: dev-config-js init --stack <library|nestjs|angular> [options]',
+  'Usage: dev-config-js init --stack <library|app|nestjs|angular> [options]',
   '',
   'Options:',
-  '  --stack <stack>     Target stack preset (library, nestjs, angular)',
+  '  --stack <stack>     Target stack preset (library, app, nestjs, angular)',
   '  -f, --force         Overwrite existing configuration files',
   '  --no-tsconfig       Skip generating tsconfig*.json files',
   '  --no-eslint         Skip generating eslint.config.js',
@@ -89,6 +89,19 @@ describe('CLI Init (init.ts)', () => {
     expect(statSync(path.join(libraryDir, '.husky/pre-commit')).mode & 0o111).not.toBe(0);
     expect(statSync(path.join(libraryDir, '.husky/commit-msg')).mode & 0o111).not.toBe(0);
     expect(libraryIo.stdoutMessages[0]).toContain('Created (library):');
+
+    const appDir = createTempDir();
+    const appIo = createMockIo();
+    expect(runCli(['init', '--stack', 'app'], appIo.io, appDir)).toBe(0);
+    expect(readFileSync(path.join(appDir, 'tsconfig.json'), 'utf8')).toContain('tsconfig/app.json');
+    expect(existsSync(path.join(appDir, 'tsconfig.build.json'))).toBe(true);
+    expect(readFileSync(path.join(appDir, 'eslint.config.js'), 'utf8')).toContain(
+      'eslintPresets.library',
+    );
+    expect(readFileSync(path.join(appDir, 'vitest.config.ts'), 'utf8')).toContain(
+      'vitestPresets.base',
+    );
+    expect(appIo.stdoutMessages[0]).toContain('Created (app):');
 
     const nestjsDir = createTempDir();
     const nestjsIo = createMockIo();
@@ -393,14 +406,14 @@ describe('CLI Init (init.ts)', () => {
     stderrMessages.length = 0;
     expect(runCli(['init', '--stack'], io)).toBe(1);
     expect(stderrMessages).toEqual([
-      'Invalid or missing --stack. Expected one of: library, nestjs, angular.',
+      'Invalid or missing --stack. Expected one of: library, app, nestjs, angular.',
       EXPECTED_HELP_TEXT,
     ]);
 
     stderrMessages.length = 0;
     expect(runCli(['init', '--stack', 'react'], io)).toBe(1);
     expect(stderrMessages).toEqual([
-      'Invalid or missing --stack. Expected one of: library, nestjs, angular.',
+      'Invalid or missing --stack. Expected one of: library, app, nestjs, angular.',
       EXPECTED_HELP_TEXT,
     ]);
   });
