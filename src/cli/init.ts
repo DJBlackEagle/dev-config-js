@@ -46,11 +46,13 @@ interface InitOptions {
   stack: StackType;
   cwd?: string;
   force?: boolean;
+  dryRun?: boolean;
   skip?: Partial<Record<ToolFlagKey, boolean>>;
 }
 
 interface InitResult {
   created: string[];
+  overwritten: string[];
   skipped: string[];
   addedDeps: string[];
   addedScripts: string[];
@@ -60,6 +62,7 @@ interface ParsedCliArgs {
   command?: string;
   stack?: string;
   force: boolean;
+  dryRun: boolean;
   help: boolean;
   skip: Record<ToolFlagKey, boolean>;
   unknownArg?: string;
@@ -85,6 +88,7 @@ const HELP_TEXT = [
   'Options:',
   '  --stack <stack>     Target stack preset (library, app, nestjs, angular)',
   '  -f, --force         Overwrite existing configuration files',
+  '  --dry-run           Preview planned changes without writing files',
   '  --no-tsconfig       Skip generating tsconfig*.json files',
   '  --no-eslint         Skip generating eslint.config.js',
   '  --no-prettier       Skip generating prettier.config.mjs and .prettierignore',
@@ -432,16 +436,81 @@ function sortStringRecord(record: Record<string, string>): Record<string, string
   return sorted;
 }
 
+function computePackageJsonUpdates(
+  parsed: Record<string, unknown>,
+  stack: StackType,
+  skip: Partial<Record<ToolFlagKey, boolean>>,
+): { addedDeps: string[]; addedScripts: string[] } {
+  const addedDeps: string[] = [];
+  const addedScripts: string[] = [];
+
+  if (!skip.deps) {
+    const ownVersions = getOwnPackageVersions();
+    const existingDeps = extractStringRecord(parsed.dependencies);
+    const existingDevDeps = extractStringRecord(parsed.devDependencies);
+    const nextDevDeps: Record<string, string> = { ...existingDevDeps };
+
+    for (const pkgName of getDesiredPackageNames(stack, skip)) {
+      if (pkgName in existingDeps || pkgName in existingDevDeps) {
+        continue;
+      }
+      const versionRange = ownVersions[pkgName];
+      if (versionRange !== undefined) {
+        nextDevDeps[pkgName] = versionRange;
+        addedDeps.push(pkgName);
+      }
+    }
+
+    if (addedDeps.length > 0) {
+      parsed.devDependencies = sortStringRecord(nextDevDeps);
+    }
+  }
+
+  if (!skip.scripts) {
+    const existingScripts = extractStringRecord(parsed.scripts);
+    const nextScripts: Record<string, string> = { ...existingScripts };
+
+    for (const [scriptName, command] of Object.entries(getDesiredScripts(stack, skip))) {
+      if (scriptName in existingScripts) {
+        continue;
+      }
+      nextScripts[scriptName] = command;
+      addedScripts.push(scriptName);
+    }
+
+    if (addedScripts.length > 0) {
+      parsed.scripts = sortStringRecord(nextScripts);
+    }
+  }
+
+  return { addedDeps, addedScripts };
+}
+
 function updatePackageJson(
   cwd: string,
   stack: StackType,
   skip: Partial<Record<ToolFlagKey, boolean>> = {},
+  dryRun = false,
 ): { addedDeps: string[]; addedScripts: string[] } {
   if (skip.deps && skip.scripts) {
     return { addedDeps: [], addedScripts: [] };
   }
 
   const targetPackagePath = path.join(cwd, 'package.json');
+  if (dryRun) {
+    let raw: string;
+    try {
+      raw = readFileSync(targetPackagePath, 'utf8');
+    } catch {
+      return { addedDeps: [], addedScripts: [] };
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed)) {
+      return { addedDeps: [], addedScripts: [] };
+    }
+    return computePackageJsonUpdates(parsed, stack, skip);
+  }
+
   let fd: number;
   try {
     fd = openSync(targetPackagePath, 'r+');
@@ -455,48 +524,7 @@ function updatePackageJson(
       return { addedDeps: [], addedScripts: [] };
     }
 
-    const addedDeps: string[] = [];
-    const addedScripts: string[] = [];
-
-    if (!skip.deps) {
-      const ownVersions = getOwnPackageVersions();
-      const existingDeps = extractStringRecord(parsed.dependencies);
-      const existingDevDeps = extractStringRecord(parsed.devDependencies);
-      const nextDevDeps: Record<string, string> = { ...existingDevDeps };
-
-      for (const pkgName of getDesiredPackageNames(stack, skip)) {
-        if (pkgName in existingDeps || pkgName in existingDevDeps) {
-          continue;
-        }
-        const versionRange = ownVersions[pkgName];
-        if (versionRange !== undefined) {
-          nextDevDeps[pkgName] = versionRange;
-          addedDeps.push(pkgName);
-        }
-      }
-
-      if (addedDeps.length > 0) {
-        parsed.devDependencies = sortStringRecord(nextDevDeps);
-      }
-    }
-
-    if (!skip.scripts) {
-      const existingScripts = extractStringRecord(parsed.scripts);
-      const nextScripts: Record<string, string> = { ...existingScripts };
-
-      for (const [scriptName, command] of Object.entries(getDesiredScripts(stack, skip))) {
-        if (scriptName in existingScripts) {
-          continue;
-        }
-        nextScripts[scriptName] = command;
-        addedScripts.push(scriptName);
-      }
-
-      if (addedScripts.length > 0) {
-        parsed.scripts = sortStringRecord(nextScripts);
-      }
-    }
-
+    const { addedDeps, addedScripts } = computePackageJsonUpdates(parsed, stack, skip);
     if (addedDeps.length === 0 && addedScripts.length === 0) {
       return { addedDeps: [], addedScripts: [] };
     }
@@ -510,15 +538,27 @@ function updatePackageJson(
 }
 
 function initProject(options: InitOptions): InitResult {
-  const { stack, cwd = process.cwd(), force = false, skip } = options;
+  const { stack, cwd = process.cwd(), force = false, dryRun = false, skip } = options;
   const templates = getTemplatesForStack(stack, skip);
   const created: string[] = [];
+  const overwritten: string[] = [];
   const skipped: string[] = [];
 
   for (const [relativePath, content] of Object.entries(templates)) {
     const targetPath = path.join(cwd, relativePath);
-    if (!force && existsSync(targetPath)) {
+    const alreadyExists = existsSync(targetPath);
+
+    if (!force && alreadyExists) {
       skipped.push(relativePath);
+      continue;
+    }
+
+    if (dryRun) {
+      if (alreadyExists) {
+        overwritten.push(relativePath);
+      } else {
+        created.push(relativePath);
+      }
       continue;
     }
 
@@ -530,14 +570,15 @@ function initProject(options: InitOptions): InitResult {
     created.push(relativePath);
   }
 
-  const { addedDeps, addedScripts } = updatePackageJson(cwd, stack, skip);
+  const { addedDeps, addedScripts } = updatePackageJson(cwd, stack, skip, dryRun);
 
-  return { created, skipped, addedDeps, addedScripts };
+  return { created, overwritten, skipped, addedDeps, addedScripts };
 }
 
 function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
   const result: ParsedCliArgs = {
     force: false,
+    dryRun: false,
     help: false,
     skip: {
       tsconfig: false,
@@ -568,6 +609,8 @@ function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       result.help = true;
     } else if (arg === '--force' || arg === '-f') {
       result.force = true;
+    } else if (arg === '--dry-run') {
+      result.dryRun = true;
     } else if (optOutKey !== undefined) {
       result.skip[optOutKey] = true;
     } else if (arg === '--stack') {
@@ -623,16 +666,37 @@ function runCli(
     stack: parsed.stack,
     cwd,
     force: parsed.force,
+    dryRun: parsed.dryRun,
     skip: parsed.skip,
   });
 
   if (
     result.created.length === 0 &&
+    result.overwritten.length === 0 &&
     result.skipped.length === 0 &&
     result.addedDeps.length === 0 &&
     result.addedScripts.length === 0
   ) {
     io.stdout('No files selected to scaffold.');
+    return 0;
+  }
+
+  if (parsed.dryRun) {
+    if (result.created.length > 0) {
+      io.stdout(`Dry run — would create (${parsed.stack}): ${result.created.join(', ')}`);
+    }
+    if (result.overwritten.length > 0) {
+      io.stdout(`Dry run — would overwrite (${parsed.stack}): ${result.overwritten.join(', ')}`);
+    }
+    if (result.skipped.length > 0) {
+      io.stdout(`Dry run — would skip (already exists): ${result.skipped.join(', ')}`);
+    }
+    if (result.addedDeps.length > 0) {
+      io.stdout(`Dry run — would add devDependencies: ${result.addedDeps.join(', ')}`);
+    }
+    if (result.addedScripts.length > 0) {
+      io.stdout(`Dry run — would add scripts: ${result.addedScripts.join(', ')}`);
+    }
     return 0;
   }
 
