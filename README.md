@@ -117,6 +117,7 @@ run:
 pnpm dlx @djblackeagle/dev-config-js init --stack library
 # or: npx @djblackeagle/dev-config-js init --stack nestjs
 # or: yarn dlx @djblackeagle/dev-config-js init --stack angular
+# add --dry-run to preview planned changes without writing files
 # add --force to overwrite existing configuration files
 # add --no-<tool> (e.g. --no-prettier, --no-commitlint, --no-vitest) to skip specific files
 # add --no-deps to skip adding missing devDependencies to package.json

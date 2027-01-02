@@ -10,6 +10,7 @@ const EXPECTED_HELP_TEXT = [
   'Options:',
   '  --stack <stack>     Target stack preset (library, app, nestjs, angular)',
   '  -f, --force         Overwrite existing configuration files',
+  '  --dry-run           Preview planned changes without writing files',
   '  --no-tsconfig       Skip generating tsconfig*.json files',
   '  --no-eslint         Skip generating eslint.config.js',
   '  --no-prettier       Skip generating prettier.config.mjs and .prettierignore',
@@ -433,6 +434,55 @@ describe('CLI Init (init.ts)', () => {
       JSON.parse(content.replace(/^\s*\/\/.*$/gm, ''));
 
     expect(parseJsonc(generatedRaw)).toEqual(parseJsonc(presetRaw));
+  });
+
+  it('should preview planned changes without writing files when --dry-run is passed', () => {
+    const dir = createTempDir();
+    const { io, stdoutMessages } = createMockIo();
+    const initialPkg = `${JSON.stringify({ name: 'dry-run-consumer' }, null, 2)}\n`;
+
+    writeFileSync(path.join(dir, 'package.json'), initialPkg, 'utf8');
+    writeFileSync(path.join(dir, 'prettier.config.mjs'), '// existing\n', 'utf8');
+
+    expect(runCli(['init', '--stack', 'library', '--dry-run'], io, dir)).toBe(0);
+    expect(stdoutMessages.some((msg) => msg.startsWith('Dry run — would create (library):'))).toBe(
+      true,
+    );
+    expect(
+      stdoutMessages.some((msg) =>
+        msg.startsWith('Dry run — would skip (already exists): prettier.config.mjs'),
+      ),
+    ).toBe(true);
+    expect(
+      stdoutMessages.some((msg) => msg.startsWith('Dry run — would add devDependencies:')),
+    ).toBe(true);
+    expect(stdoutMessages.some((msg) => msg.startsWith('Dry run — would add scripts:'))).toBe(true);
+    expect(existsSync(path.join(dir, 'tsconfig.json'))).toBe(false);
+    expect(existsSync(path.join(dir, '.husky'))).toBe(false);
+    expect(readFileSync(path.join(dir, 'prettier.config.mjs'), 'utf8')).toBe('// existing\n');
+    expect(readFileSync(path.join(dir, 'package.json'), 'utf8')).toBe(initialPkg);
+
+    // With --force, existing file is reported as would overwrite instead of skipped
+    stdoutMessages.length = 0;
+    expect(runCli(['init', '--stack', 'library', '--dry-run', '--force'], io, dir)).toBe(0);
+    expect(
+      stdoutMessages.some((msg) =>
+        msg.startsWith('Dry run — would overwrite (library): prettier.config.mjs'),
+      ),
+    ).toBe(true);
+    expect(readFileSync(path.join(dir, 'prettier.config.mjs'), 'utf8')).toBe('// existing\n');
+
+    // Missing or invalid package.json is ignored gracefully in dry-run mode
+    const noPkgDir = createTempDir();
+    const noPkgIo = createMockIo();
+    expect(runCli(['init', '--stack', 'app', '--dry-run'], noPkgIo.io, noPkgDir)).toBe(0);
+    expect(existsSync(path.join(noPkgDir, 'tsconfig.json'))).toBe(false);
+
+    const invalidPkgDir = createTempDir();
+    const invalidPkgIo = createMockIo();
+    writeFileSync(path.join(invalidPkgDir, 'package.json'), '[]\n', 'utf8');
+    expect(runCli(['init', '--stack', 'app', '--dry-run'], invalidPkgIo.io, invalidPkgDir)).toBe(0);
+    expect(readFileSync(path.join(invalidPkgDir, 'package.json'), 'utf8')).toBe('[]\n');
   });
 
   it('should write to process.stdout and process.stderr using default IO', () => {
