@@ -130,6 +130,15 @@ pnpm dlx @djblackeagle/dev-config-js init --stack library
 `devDependencies` and standard `scripts` without overwriting existing entries (unless `--no-deps` or `--no-scripts`
 is passed).
 
+To validate an existing project's configuration files, `package.json` (`"type": "module"`, `engines.node >= 22.0.0`),
+direct `devDependencies`, and standard `scripts`, run:
+
+```bash
+pnpm dlx @djblackeagle/dev-config-js doctor
+# or explicitly specify the stack:
+pnpm dlx @djblackeagle/dev-config-js doctor --stack app
+```
+
 ### TypeScript (`tsconfig`) Presets
 
 Extend one of the modular TypeScript presets in your project's `tsconfig.json`:
